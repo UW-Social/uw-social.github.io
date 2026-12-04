@@ -9,7 +9,7 @@ import {
   RECOMMENDATION_MODEL,
 } from './event-recommendations.mjs';
 
-const MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8';
+const MODEL = '@cf/qwen/qwen3.8-27b';
 const EXTRACTION_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 const MAX_BODY_BYTES = 64 * 1024;
 const RECOMMENDATION_CACHE_TTL = 15 * 60 * 1000;

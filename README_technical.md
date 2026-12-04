@@ -120,7 +120,7 @@ Auxiliary packages present in codebase:
 - Google Calendar REST API integration (via Firebase Auth)
 - Fuse.js
 - Transformer/ONNX-related libraries (`@huggingface/transformers`, `@xenova/transformers`, `onnxruntime-web`, `tokenizers`)
-- Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct-fp8` for chat and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` for extraction)
+- Cloudflare Workers AI (`@cf/qwen/qwen3.8-27b` for chat and recommendations, and `@cf/meta/llama-3.3-70b-instruct-fp8-fast` for extraction and scoring)
 
 ## 5. Environment Configuration
 
