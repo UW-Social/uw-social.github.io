@@ -1,4 +1,4 @@
-export const RECOMMENDATION_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8';
+export const RECOMMENDATION_MODEL = '@cf/qwen/qwen3.8-27b';
 
 export function recommendationMessages(tags, candidates) {
   return [

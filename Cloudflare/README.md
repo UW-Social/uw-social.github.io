@@ -6,7 +6,7 @@
 
 网站仍部署到 GitHub Pages，Firebase 继续负责登录和数据库。聊天、活动导入和提交时的自动评分由这个 Worker 调用 Workers AI，不需要 Gemini key，也不需要把 Cloudflare token 放进前端。
 
-评分规则保存在 [shared/event-evaluation.json](../shared/event-evaluation.json)，使用方式见 [EVENT_EVALUATION.md](../shared/EVENT_EVALUATION.md)。`/score-event` 使用 `event-value-v2`：先按活动目的分类，再对每项标准给出 0–4 分或 Unknown，并附英文证据。Growth 权重为 40% / 33% / 27%，Social 为 64% / 36%；后端计算百分制总分。信息不足时返回分数区间及加权信息覆盖率，不以零分代替未知。Hybrid 分别计算两类分数；无法分类时返回 Needs clarification。评分卡同时展示 Confidence、Best for、Scoring basis 和 Main limitations。发布和编辑时根据最终表单自动评估，评分失败不会保存活动。粘贴文本中的人工评分不作为最终评分导入。`/recommend-events` 将用户兴趣标签和最多 50 个候选活动发送给 `@cf/meta/llama-3.1-8b-instruct-fp8`，返回按兴趣排序的活动 ID；Worker Cache API 和进程内缓存按用户及输入内容缓存 15 分钟。
+评分规则保存在 [shared/event-evaluation.json](../shared/event-evaluation.json)，使用方式见 [EVENT_EVALUATION.md](../shared/EVENT_EVALUATION.md)。`/score-event` 使用 `event-value-v2`：先按活动目的分类，再对每项标准给出 0–4 分或 Unknown，并附英文证据。Growth 权重为 40% / 33% / 27%，Social 为 64% / 36%；后端计算百分制总分。信息不足时返回分数区间及加权信息覆盖率，不以零分代替未知。Hybrid 分别计算两类分数；无法分类时返回 Needs clarification。评分卡同时展示 Confidence、Best for、Scoring basis 和 Main limitations。发布和编辑时根据最终表单自动评估，评分失败不会保存活动。粘贴文本中的人工评分不作为最终评分导入。`/recommend-events` 将用户兴趣标签和最多 50 个候选活动发送给 `@cf/qwen/qwen3.8-27b`，返回按兴趣排序的活动 ID；Worker Cache API 和进程内缓存按用户及输入内容缓存 15 分钟。
 
 ## 首次部署
 
@@ -76,8 +76,8 @@ npm run setup:firebase -- secrets /absolute/path/service-account.json
 
 ## 免费额度
 
-Workers AI 免费额度与 Workers 请求额度分别计算。当前 Workers AI 每天有 **10,000 Neurons** 免费额度；实际可处理的对话数量取决于模型与输入/输出长度。免费方案额度耗尽后请求失败，需要等额度重置。聊天和活动推荐使用 `@cf/meta/llama-3.1-8b-instruct-fp8`；活动解析使用 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，并传入活动字段的 JSON Schema。8B fp8 模型不支持 JSON Schema，因此推荐接口使用 JSON mode，旧的非 fp8 8B 模型已不可用。不自动切换其他供应商或付费模型。
+Workers AI 免费额度与 Workers 请求额度分别计算。当前 Workers AI 每天有 **10,000 Neurons** 免费额度；实际可处理的对话数量取决于模型与输入/输出长度。免费方案额度耗尽后请求失败，需要等额度重置。聊天和活动推荐使用 `@cf/qwen/qwen3.8-27b` 并请求 JSON mode；活动解析和评分使用 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`，并传入相应 JSON Schema。不自动切换其他供应商或付费模型。
 
 运行 `npm run dev` 时 AI binding 仍使用真实 Cloudflare 远端推理，消耗账户额度；离线测试 `npm test` 使用模拟模型，不产生推理用量。
 
-官方参考：[Workers AI 价格](https://developers.cloudflare.com/workers-ai/platform/pricing/)、[模型说明](https://developers.cloudflare.com/workers-ai/models/llama-3.1-8b-instruct-fp8/)、[限流说明](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)、[Firebase token 校验](https://firebase.google.com/docs/auth/admin/verify-id-tokens)。
+官方参考：[Workers AI 价格](https://developers.cloudflare.com/workers-ai/platform/pricing/)、[Qwen 3.8 27B 模型说明](https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/)、[Llama 3.3 70B 模型说明](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/)、[限流说明](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)、[Firebase token 校验](https://firebase.google.com/docs/auth/admin/verify-id-tokens)。
