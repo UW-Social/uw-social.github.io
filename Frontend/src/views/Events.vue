@@ -16,6 +16,11 @@
 
         <!-- RIGHT CONTENT -->
         <div class="events-content">
+          <div v-if="userStore.isAdmin" class="review-toolbar">
+            <router-link :to="{ name: 'ImportReview' }" class="review-link">
+              Review activities
+            </router-link>
+          </div>
           <EventList
             :category="categoryFilter"
             :search="searchQuery"
@@ -56,6 +61,31 @@
   min-width: 0; /* IMPORTANT: prevents overflow pushing sidebar */
 }
 
+.review-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.review-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.review-link:hover,
+.review-link:focus-visible {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
 /* MOBILE FIX */
 @media (max-width: 768px) {
   .events-layout {
@@ -63,6 +93,8 @@
   }
 
   .events-content {
+    width: 100%;
+    box-sizing: border-box;
     padding: var(--spacing-md);
   }
 }
@@ -75,11 +107,13 @@ import { useRoute, useRouter } from 'vue-router';
 import EventList from '../components/EventList.vue';
 import EventSidebar from '../components/EventSidebar.vue';
 import BackToTop from '../components/BackToTop.vue';
+import { useUserStore } from '../stores/user';
 
 import type { Event } from '../types/event';
 
 const route = useRoute();
 const router = useRouter();
+const userStore = useUserStore();
 
 const categoryFilter = ref<string | null>(null);
 const searchQuery = ref(normalizeQueryParam(route.query.q));

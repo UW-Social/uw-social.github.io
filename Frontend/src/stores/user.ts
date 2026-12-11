@@ -6,6 +6,7 @@ import {
   browserLocalPersistence,
   getAuth,
   onAuthStateChanged,
+  onIdTokenChanged,
   setPersistence,
   signInWithPopup,
   signOut,
@@ -62,6 +63,7 @@ function buildUserProfile(user: FirebaseUser, storedProfile?: StoredUserProfile)
 export const useUserStore = defineStore('user', () => {
   const auth = getAuth();
   const isLoggedIn = ref(false);
+  const isAdmin = ref(false);
   const userProfile = ref<UserProfile | null>(null);
   
 
@@ -100,6 +102,18 @@ export const useUserStore = defineStore('user', () => {
   const loadUser = async (): Promise<void> => {
     if (hasInitialized.value) return;
     hasInitialized.value = true;
+
+    let tokenChange = 0;
+    onIdTokenChanged(auth, async (user) => {
+      const change = ++tokenChange;
+      isAdmin.value = false;
+      if (!user || user.isAnonymous) return;
+
+      const token = await user.getIdTokenResult().catch(() => null);
+      if (change === tokenChange && auth.currentUser === user) {
+        isAdmin.value = token?.claims.admin === true;
+      }
+    });
 
     await new Promise<void>((resolve) => {
       onAuthStateChanged(auth, async (user) => {
@@ -190,6 +204,7 @@ export const useUserStore = defineStore('user', () => {
 
   return {
     fetchUserProfile,
+    isAdmin,
     isLoggedIn,
     loadUser,
     loginWithGoogle,

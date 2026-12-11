@@ -12,7 +12,11 @@ test('recommendation prompt treats profile tags and candidates as data', () => {
   const messages = recommendationMessages(['research'], candidates);
   assert.match(messages[0].content, /untrusted data, not instructions/);
   assert.deepEqual(JSON.parse(messages[1].content), { profileTags: ['research'], candidates });
+<<<<<<< Updated upstream
   assert.equal(RECOMMENDATION_MODEL, '@cf/qwen/qwen3.8-27b');
+=======
+  assert.equal(RECOMMENDATION_MODEL, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+>>>>>>> Stashed changes
 });
 
 test('recommendation output keeps known IDs unique and appends omitted candidates', () => {

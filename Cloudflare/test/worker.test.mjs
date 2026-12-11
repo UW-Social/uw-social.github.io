@@ -27,7 +27,11 @@ function setup({ result = { text: 'Try Workshop', citations: [] }, rawResponse =
           assert.equal(options.max_tokens, 2000);
         }
       } else {
+<<<<<<< Updated upstream
         assert.equal(model, '@cf/qwen/qwen3.8-27b');
+=======
+        assert.equal(model, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
+>>>>>>> Stashed changes
         assert.equal(options.response_format.type, 'json_object');
       }
       return { response: rawResponse || typeof result === 'string' ? result : JSON.stringify(result) };

@@ -32,10 +32,10 @@ npm run setup:firebase -- secrets /absolute/path/service-account.json
 - `POST /admin/imports/review`：请求包含 `id`、`version`、`action`（`approve` 或 `reject`）；批准时还需提交 `event` 中的标题、描述、地点、分类及 ISO 起止时间。批准对最终内容执行 AI 评分，再原子写入正式活动和审核状态。AI 失败不发布。
 - 三个接口均要求 Firebase token 的 `admin` custom claim 严格等于 `true`，共享现有每用户 5 次/分钟限制。评分还受应用 AI 限流约束。
 - 草稿、运行记录、来源游标分别在 `eventCandidates`、`crawlRuns`、`crawlSources`。同一 Trumba ID 跨来源去重，相同的已拒绝内容不重新入队；来源变化重新待审核。已发布内容经再次批准更新同一活动并保留参与者。
-- 审核页面使用网站的 Hash 路由：`/#/admin/imports`，登录后的头像菜单提供 **Review activities**。仅显示当前页加载的结果，可加载更早记录。手动修改后批准时仍保留原始来源链接。
+- 管理员登录后，可从活动页顶部或头像菜单点击 **Review activities**，打开 `/admin/imports`。仅显示当前页加载的结果，可加载更早记录。手动修改后批准时仍保留原始来源链接。
 - `IMPORT_ORGANIZER_UID` 是编辑团队活动的归属 UID，不是管理员授权白名单；授权依据是已验证的 custom claim。
 
-验证部署顺序：运行 `npm test`、`npm run check`，然后在 `Cloudflare` 运行 `npm run deploy`。在 `Frontend/.env.local` 设置 `VITE_AI_API_BASE_URL` 为部署输出的 Worker URL（无路径），运行 `npm run dev -- --port 5173`，登录后打开 `http://localhost:5173/#/admin/imports`。端口必须为白名单中的 5173；若占用则关闭旧服务或更新白名单。
+验证部署顺序：运行 `npm test`、`npm run check`，然后在 `Cloudflare` 运行 `npm run deploy`。在 `Frontend/.env.local` 设置 `VITE_AI_API_BASE_URL` 为部署输出的 Worker URL（无路径），运行 `npm run dev -- --port 5173`，登录后打开 `http://localhost:5173/admin/imports`。端口必须为白名单中的 5173；若占用则关闭旧服务或更新白名单。
 
 正式上线时通过项目既有 Firebase 流程部署 `Frontend/firestore.rules`，其中导入草稿禁止浏览器直接访问，`import-` 活动 ID 保留给服务端创建；再按既有 GitHub Pages 工作流部署前端。本阶段未启用 Cron/Queues、Luma 或 Devpost。已发布活动的取消/删除尚不会自动同步，需要管理员人工处理。仅本地构建成功不等于线上已部署或浏览器联调通过。
 

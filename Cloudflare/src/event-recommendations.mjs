@@ -1,4 +1,8 @@
+<<<<<<< Updated upstream
 export const RECOMMENDATION_MODEL = '@cf/qwen/qwen3.8-27b';
+=======
+export const RECOMMENDATION_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+>>>>>>> Stashed changes
 
 export function recommendationMessages(tags, candidates) {
   return [
